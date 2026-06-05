@@ -13,7 +13,8 @@ def chunk_article(chunk: Chunk, max_size: int = 800,
                   overlap: int = 80) -> List[Document]:
     """
     Découpe un article en sous-chunks si nécessaire.
-    Chaque sous-chunk conserve les métadonnées de l'article parent.
+    Chaque sous-chunk reçoit un préfixe de contexte pour rester
+    compréhensible hors contexte.
     """
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=max_size,
@@ -21,45 +22,53 @@ def chunk_article(chunk: Chunk, max_size: int = 800,
         separators=["\n\n", "\n", ". ", "! ", "? ", "; ", " ", ""]
     )
 
+    # Préfixe de contexte — identifie clairement l'origine du chunk
+    if chunk.chunk_type == "article":
+        prefix = f"[{chunk.doc_name} — Article {chunk.article_num} — {chunk.article_title}]\n"
+    else:
+        prefix = f"[{chunk.doc_name} — {chunk.article_title}]\n"
+
     text = chunk.text
 
     if len(text) <= max_size:
-        # Article court - garder tel quel
         return [Document(
-            page_content=text,
+            page_content=prefix + text,
             metadata={
-                "doc_name": chunk.doc_name,
-                "chunk_type": chunk.chunk_type,
-                "article_num": chunk.article_num,
+                "doc_name":      chunk.doc_name,
+                "chunk_type":    chunk.chunk_type,
+                "article_num":   chunk.article_num,
                 "article_title": chunk.article_title,
-                "page_start": chunk.page_start,
-                "source": chunk.source,
-                "sub_chunk": 0,
-                "n_sub_chunks": 1,
+                "page_start":    chunk.page_start,
+                "source":        chunk.source,
+                "sub_chunk":     0,
+                "n_sub_chunks":  1,
             }
         )]
 
-    # Article long - découper en respectant les phrases
+    # Article long — découper puis ajouter le préfixe à chaque sous-chunk
     sub_texts = splitter.split_text(text)
-    docs = []
+    docs      = []
 
     for i, sub_text in enumerate(sub_texts):
+        # Préfixe enrichi pour les sous-chunks
+        sub_prefix = f"[{chunk.doc_name} — Article {chunk.article_num} " \
+                     f"— {chunk.article_title} — partie {i+1}/{len(sub_texts)}]\n"
+
         docs.append(Document(
-            page_content=sub_text,
+            page_content=sub_prefix + sub_text,
             metadata={
-                "doc_name": chunk.doc_name,
-                "chunk_type": chunk.chunk_type,
-                "article_num": chunk.article_num,
+                "doc_name":      chunk.doc_name,
+                "chunk_type":    chunk.chunk_type,
+                "article_num":   chunk.article_num,
                 "article_title": chunk.article_title,
-                "page_start": chunk.page_start,
-                "source": chunk.source,
-                "sub_chunk": i,
-                "n_sub_chunks": len(sub_texts),
+                "page_start":    chunk.page_start,
+                "source":        chunk.source,
+                "sub_chunk":     i,
+                "n_sub_chunks":  len(sub_texts),
             }
         ))
 
     return docs
-
 
 def build_corpus(max_size: int = 800) -> List[Document]:
     """
