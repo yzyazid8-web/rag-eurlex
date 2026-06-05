@@ -1,0 +1,7 @@
+﻿kaggle
+jupyter
+matplotlib
+seaborn
+pandas
+numpy
+scikit-learn

@@ -1,0 +1,12 @@
+﻿.venv/
+data/raw/
+data/processed/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+chroma_db_roberta/
+chroma_db_e5/
+evaluations/
+app/frontend/node_modules/
+app/frontend/build/

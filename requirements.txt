@@ -1,0 +1,17 @@
+﻿langchain
+langchain-community
+langchain-chroma
+langchain-huggingface
+chromadb
+sentence-transformers
+transformers
+pypdf
+pdfplumber
+rank-bm25
+python-dotenv
+ollama
+fastapi
+uvicorn
+pydantic
+ragas
+requests
