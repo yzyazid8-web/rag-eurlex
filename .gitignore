@@ -10,3 +10,7 @@ chroma_db_e5/
 evaluations/
 app/frontend/node_modules/
 app/frontend/build/
+
+chroma_db_camembert/
+
+chroma_db_mpnet/
