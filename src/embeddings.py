@@ -16,12 +16,12 @@ CHROMA_E5 = Path("chroma_db_e5")
 # Modèles d'embedding
 MODELS = {
     "camembert": {
-        "name":        "dangvantuan/sentence-camembert-large",
+        "name": "dangvantuan/sentence-camembert-large",
         "chroma_path": Path("chroma_db_camembert"),
         "description": "CamemBERT Large — français, similarité sémantique"
     },
     "e5": {
-        "name":        "intfloat/multilingual-e5-large",
+        "name": "intfloat/multilingual-e5-large",
         "chroma_path": Path("chroma_db_e5"),
         "description": "Multilingual E5 Large — SOTA multilingue"
     },
