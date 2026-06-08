@@ -9,9 +9,10 @@ from langchain_core.output_parsers import StrOutputParser
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-# Chemins ChromaDB
-CHROMA_CAMEMBERT = Path("chroma_db_camembert")
-CHROMA_E5 = Path("chroma_db_e5")
+# Chemins absolus — indépendants du working directory
+ROOT = Path(__file__).parent.parent
+CHROMA_CAMEMBERT = ROOT / "chroma_db_camembert"
+CHROMA_E5 = ROOT / "chroma_db_e5"
 
 # Prompt RAG 
 PROMPT_TEMPLATE = """Tu es un expert juridique spécialisé dans les règlements européens.
@@ -141,7 +142,7 @@ def build_rag_chain(vectorstore: Chroma, k: int = 4):
 
     chain = (
         {
-            "context": retriever | format_context,
+            "context":  retriever | format_context,
             "question": RunnablePassthrough()
         }
         | prompt
@@ -175,12 +176,12 @@ def ask(question: str, model_key: str = "camembert",
         print(f"\n{'='*60}")
         print(f"{question}")
         print(f"{'='*60}")
-        print(f"\nRéponse :\n{response}")
-        print(f"\nSources :")
+        print(f"\n Réponse :\n{response}")
+        print(f"\n Sources :")
         for c in citations:
             print(f"   • {c['reference']} (page {c['page']})")
         if warnings:
-            print(f"\nAvertissements citations :")
+            print(f"\n Avertissements citations :")
             for w in warnings:
                 print(f"   {w}")
 
