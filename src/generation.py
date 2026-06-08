@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 CHROMA_CAMEMBERT = Path("chroma_db_camembert")
 CHROMA_E5 = Path("chroma_db_e5")
 
-# Prompt RAG
+# Prompt RAG 
 PROMPT_TEMPLATE = """Tu es un expert juridique spécialisé dans les règlements européens.
 Réponds à la question en te basant UNIQUEMENT sur le contexte fourni ci-dessous.
 Si la réponse n'est pas dans le contexte, réponds exactement : "Cette information n'est pas dans les documents fournis."
@@ -41,8 +41,12 @@ QUESTION : {question}
 RÉPONSE (langage naturel, citations correctes) :"""
 
 
-def load_vectorstore(model_key: str = "e5") -> Chroma:
-    """Charge une base ChromaDB."""
+def load_vectorstore(model_key: str = "camembert") -> Chroma:
+    """
+    Charge une base ChromaDB.
+    Par défaut : CamemBERT — sélectionné sur base de l'évaluation DeepEval
+    (context recall 0.93 vs 0.83 pour E5-large sur corpus juridique français)
+    """
     if model_key == "e5":
         model_name = "intfloat/multilingual-e5-large"
         chroma_path = CHROMA_E5
@@ -148,10 +152,11 @@ def build_rag_chain(vectorstore: Chroma, k: int = 4):
     return chain, retriever
 
 
-def ask(question: str, model_key: str = "e5",
+def ask(question: str, model_key: str = "camembert",
         k: int = 4, verbose: bool = True) -> dict:
     """
     Pose une question au RAG et retourne la réponse avec citations.
+    Modèle par défaut : CamemBERT (meilleur context recall sur corpus FR)
     """
     vectorstore = load_vectorstore(model_key)
     chain, retriever = build_rag_chain(vectorstore, k=k)
@@ -195,7 +200,10 @@ if __name__ == "__main__":
         "Quelles sont les sanctions en cas de non-conformité au DSA ?",
     ]
 
-    print("=== Test du pipeline RAG ===\n")
+    print("=== Test du pipeline RAG ===")
+    print("Modèle de retrieval : CamemBERT Large")
+    print("(sélectionné via évaluation DeepEval — context recall 0.93)\n")
+
     for question in questions:
-        result = ask(question, model_key="e5")
+        result = ask(question, model_key="camembert")
         print("\n" + "─" * 60)
